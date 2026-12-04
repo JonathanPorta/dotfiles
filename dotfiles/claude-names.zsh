@@ -241,6 +241,27 @@ _claude_profile_launch() {
   _claude_names_launch $count "${pre[@]}" "${reply[@]}"
 }
 
-unalias claude claude-az 2>/dev/null
-claude()    { _claude_profile_launch personal 3 env -u CLAUDE_CONFIG_DIR "$@" }
-claude-az() { _claude_profile_launch az 2 env CLAUDE_CONFIG_DIR="$HOME/.claude-az" "$@" }
+# ----------------------------------------------------------------------------
+# Keep these definitions after cmux's. cmux's zsh integration is sourced AFTER
+# ~/.zshrc and redefines `claude` as `_cmux_claude_wrapper_command`, which
+# drops the profile switch and the cross-profile resume above. So the two
+# functions are defined here and again once, at the first prompt, when every
+# startup file has run. They still reach cmux's hooks: `command claude`
+# resolves to the shim cmux puts first on PATH.
+
+# The `function NAME` form, because an alias named claude would otherwise be
+# expanded when this body is parsed, before the unalias runs.
+_claude_names_define() {
+  unalias claude claude-az 2>/dev/null
+  function claude    { _claude_profile_launch personal 3 env -u CLAUDE_CONFIG_DIR "$@" }
+  function claude-az { _claude_profile_launch az 2 env CLAUDE_CONFIG_DIR="$HOME/.claude-az" "$@" }
+}
+
+_claude_names_reassert() {
+  _claude_names_define
+  precmd_functions=(${precmd_functions:#_claude_names_reassert})
+}
+
+_claude_names_define
+typeset -ga precmd_functions
+precmd_functions=(${precmd_functions:#_claude_names_reassert} _claude_names_reassert)

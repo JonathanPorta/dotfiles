@@ -246,3 +246,18 @@ run claude logs "$ID_P"
 expect_launch "$label" "<unset>" logs "$ID_P"
 
 echo "PASS: claude-resume"
+
+# --- cmux redefines `claude` after ~/.zshrc; the first prompt puts it back
+cmux_out=$(HOME="$home" PATH="$test_root/bin:$PATH" zsh -f -c '
+  source "$1"
+  claude() { print cmux-wrapper; }          # what cmux-zsh-integration.zsh does
+  for f in $precmd_functions; do $f; done   # the first prompt
+  print -r -- "${functions[claude]}"
+  print -r -- "hooks=${(j:,:)precmd_functions}"
+' zsh "$script")
+grep -q '_claude_profile_launch personal' <<<"$cmux_out" || fail "cmux override: claude was not restored at the first prompt"
+grep -q 'cmux-wrapper' <<<"$cmux_out" && fail "cmux override: cmux's claude survived the first prompt"
+grep -q '^hooks=$' <<<"$cmux_out" || fail "cmux override: the one-shot hook did not remove itself"
+reload_out=$(HOME="$home" zsh -f -c 'source "$1"; source "$1"; print -r -- "${(j:,:)precmd_functions}"' zsh "$script")
+[[ $reload_out == _claude_names_reassert ]] || fail "re-sourcing registered the hook more than once: $reload_out"
+echo "ok: claude survives cmux's redefinition"
