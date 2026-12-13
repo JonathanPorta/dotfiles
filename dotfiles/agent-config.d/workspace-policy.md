@@ -47,6 +47,17 @@ skill (`~/.claude/skills/ai-scratch/SKILL.md`) and `~/devel/worktrees/README.md`
   or removal of a waiver. Bring Jonathan a decision when policy changes, an exception
   is added, widened or extended, or someone requests an override. Respect explicit
   holds, required reviews, publication boundaries and deployment controls.
+- **Agents prepare. Humans run setup. Blessed tools provision secrets.**
+  A human runs live credential administration by default. Initial setup and
+  retries are always human-run. Before planning, coding or delegating a
+  secret operation, inspect the component Makefile and
+  pinned Blessed BWS/RUAM instructions. Give the human the directory and
+  exact setup target. Use fixtures or offline previews. Never handle values,
+  hand-provision secrets or write custom provisioning scripts. Fix gaps in
+  the shared tooling or its integration. Pass this rule to subagents.
+  Only an explicit owner request to rotate or revoke an existing credential
+  can delegate that operation for the named target and environment. Use only
+  approved tools. Stop on broader effects or exposure. Verify without values.
 - **Use PRRQ (the PR review queue) whenever it is available** (`prrq` on `PATH`, else
   `~/.local/bin/prrq`): every pull request you open or update is queued for review with
   `prrq add <pr-url>`, and merge readiness is read from the queue (`prrq status`, `prrq check`,

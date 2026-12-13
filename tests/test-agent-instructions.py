@@ -83,6 +83,10 @@ class PersonalInstructionsTests(unittest.TestCase):
                     "Humans approve policy, automation enforces policy, "
                     "and independent reviewers review implementation."
                 ), 1)
+                self.assertEqual(block.count(
+                    "Agents prepare. Humans run setup. Blessed tools provision secrets."
+                ), 1)
+                self.assertIn("Only an explicit owner request to rotate or revoke", block)
                 self.assertIn("Use the `ai-scratch` skill", block)
                 # the personal preference still comes first
                 self.assertLess(block.index("Supreme Commander"), block.index("Workspace Layout"))
