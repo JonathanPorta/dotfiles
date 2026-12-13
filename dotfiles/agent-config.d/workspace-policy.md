@@ -40,6 +40,13 @@ skill (`~/.claude/skills/ai-scratch/SKILL.md`) and `~/devel/worktrees/README.md`
   durable source, and the same lookup works from a bare `sh` child. `WT_ROOT`, `WT_PRIMARIES` and
   `WT_BUNDLES` live in that config too. The scratch sweep **hold** is standing policy; nothing is
   deleted on age.
+- **Humans approve policy, automation enforces policy, and independent reviewers review implementation.**
+  Reuse the approved scope. Run the existing checks and have an independent reviewer
+  verify the actual change and its evidence. Do not add a personal sign-off for
+  routine implementation, pin or fingerprint updates, equivalent verifier changes
+  or removal of a waiver. Bring Jonathan a decision when policy changes, an exception
+  is added, widened or extended, or someone requests an override. Respect explicit
+  holds, required reviews, publication boundaries and deployment controls.
 - **Use PRRQ (the PR review queue) whenever it is available** (`prrq` on `PATH`, else
   `~/.local/bin/prrq`): every pull request you open or update is queued for review with
   `prrq add <pr-url>`, and merge readiness is read from the queue (`prrq status`, `prrq check`,
