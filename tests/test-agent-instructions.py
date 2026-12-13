@@ -79,6 +79,10 @@ class PersonalInstructionsTests(unittest.TestCase):
                 self.assertIn("prrq where", block)
                 self.assertIn("prrq add <pr-url>", block)
                 self.assertIn("Use PRRQ", block)
+                self.assertEqual(block.count(
+                    "Humans approve policy, automation enforces policy, "
+                    "and independent reviewers review implementation."
+                ), 1)
                 self.assertIn("Use the `ai-scratch` skill", block)
                 # the personal preference still comes first
                 self.assertLess(block.index("Supreme Commander"), block.index("Workspace Layout"))
