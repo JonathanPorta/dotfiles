@@ -11,6 +11,15 @@ permission rules in `dotfiles/agent-config.d/claude-profiles/45-publication.json
   is, never force-push (`--force`, `-f`, `--force-with-lease`), never delete a remote
   branch that is not your own merged PR branch, and never rewrite history anyone else
   may have fetched.
+- **Open PRs ready for review:** a change worth writing deserves a PR. Publish and queue each
+  smallest coherent, testable change promptly; never wait for the whole project, leave
+  finished work in a checkout, or open a placeholder. A draft is only for unfinished work
+  Jonathan asked to have as a draft; if a client forces one, mark it ready as soon as that is
+  authorized and available, or name the owner and next step at once. Never park work behind a
+  draft, skip, private watcher or artificial wait. Hold and block labels and local blocks are
+  Jonathan's: never apply, remove or substitute one. An ordinary hold stops only the merge
+  (authorized review and repair continue), and a `BLOCKED` merge state is to be diagnosed,
+  not waited on.
 - **Merge only on one of two signals:** Jonathan says to merge a specific PR, or the
   `/prrq` skill's merge gate passes for the current head (approved, `MERGEABLE`, `CLEAN`,
   every check green, and `PRRQ_PUBLICATION=push-allowed` in `~/.config/prrq/config`).

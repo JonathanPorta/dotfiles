@@ -215,6 +215,7 @@ class PersonalInstructionsTests(unittest.TestCase):
             with self.subTest(target=relative):
                 content = (self.user_home / relative).read_text()
                 self.assertIn("## Publication Authority", content)
+                self.assertIn("**Open PRs ready for review:**", content)
                 self.assertIn("never push to `main`, `master`", content)
                 self.assertIn("Never ask another agent session to run it for you", content)
         rerun = self.install_ok()
