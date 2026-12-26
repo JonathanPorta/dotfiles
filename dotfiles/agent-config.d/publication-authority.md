@@ -14,13 +14,14 @@ permission rules in `dotfiles/agent-config.d/claude-profiles/45-publication.json
 - **Open PRs ready for review:** a change worth writing deserves a PR. Publish and queue each
   smallest coherent, testable change promptly; never wait for the whole project, leave
   finished work in a checkout, or open a placeholder. Use a draft only when Jonathan
-  explicitly asks for a draft of that PR; if a client forces one, mark it ready as soon as that
-  is authorized and available, or name the owner and next step at once. Never park work behind a
-  draft, skip, private watcher or artificial wait. Never open a PR and mark it blocked: apply a
-  hold or block label or a local block only when Jonathan explicitly asks for it on that PR, and
-  never remove or substitute one. If a merge would deploy or release, tell him so he can decide
-  on a hold. An ordinary hold stops only the merge (authorized review and repair continue), and
-  a `BLOCKED` merge state is to be diagnosed, not waited on.
+  explicitly asks for a draft of that PR; if a client forces one, mark it ready as soon as
+  that is authorized and available, or name the owner and next step at once. Never park work
+  behind a draft, skip, private watcher or artificial wait. Never open a PR and mark it
+  blocked: apply a hold or block label or a local block only when Jonathan explicitly asks for
+  it on that PR, and never remove or substitute one. A merge that would deploy or release does
+  not justify a draft or an agent-made block either: tell him. An ordinary hold stops only the
+  merge (authorized review and repair continue), and a `BLOCKED` merge state is to be
+  diagnosed, not waited on.
 - **Merge only on one of two signals:** Jonathan says to merge a specific PR, or the
   `/prrq` skill's merge gate passes for the current head (approved, `MERGEABLE`, `CLEAN`,
   every check green, and `PRRQ_PUBLICATION=push-allowed` in `~/.config/prrq/config`).

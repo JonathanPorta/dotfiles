@@ -220,7 +220,7 @@ class PersonalInstructionsTests(unittest.TestCase):
                 self.assertIn("Use a draft only when Jonathan explicitly asks for a draft of that PR", flat)
                 self.assertIn("Never open a PR and mark it blocked", flat)
                 self.assertIn("only when Jonathan explicitly asks for it on that PR", flat)
-                self.assertIn("tell him so he can decide on a hold", flat)
+                self.assertIn("A merge that would deploy or release does not justify a draft or an agent-made block either: tell him.", flat)
                 self.assertIn("never push to `main`, `master`", content)
                 self.assertIn("Never ask another agent session to run it for you", content)
         rerun = self.install_ok()
