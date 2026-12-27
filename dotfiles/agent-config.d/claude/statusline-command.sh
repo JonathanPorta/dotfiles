@@ -158,33 +158,66 @@ if [ -r "$account_config" ]; then
   [ -n "$account_email" ] && parts+=("$account_email")
 fi
 
-# Ask prrq to interpret its own state through the JSON summary contract added in
-# prrq#45. Missing or older installations simply omit this
+# Ask prrq to interpret its own state through its JSON summary contracts.
+# Contract 2 counts pull requests by phase; an older prrq rejects the flag and
+# gets the schema 1 rollup added in prrq#45. A missing prrq simply omits this
 # optional segment; reaching into queue.json would couple this renderer to
 # prrq's private storage schema all over again.
 if command -v prrq >/dev/null 2>&1; then
-  summary=$(prrq summary --json 2>/dev/null) || summary=""
-  rollup=""
+  summary=$(prrq summary --json --contract 2 2>/dev/null) || summary=""
+  phases=""
   if [ -n "$summary" ]; then
-    rollup=$(printf '%s' "$summary" | jq -er '
-      select(.schema_version == 1)
-      | [ .counts.approved, .counts.changed, .counts.changes_requested,
-          .counts.needs_review, .counts.error, .counts.gated,
-          .counts.claimed, .counts.blocked ]
+    phases=$(printf '%s' "$summary" | jq -er '
+      select(.contract == 2)
+      | [ .phases.review, .phases.repair, .phases.merge_gate,
+          .phases.needs_human, .phases.human_merge,
+          .categories.claimable_review, .categories.claimable_repair,
+          .phases.unknown ]
       | select(all(.[]; type == "number" and . >= 0 and floor == .))
-      | @tsv' 2>/dev/null) || rollup=""
+      | map(floor)
+      | @tsv' 2>/dev/null) || phases=""
   fi
-  if [ -n "$rollup" ]; then
+  if [ -n "$phases" ]; then
     IFS=$'\t' read -r \
-      queue_green queue_yellow queue_red queue_white queue_error queue_gated \
-      queue_claimed queue_blocked <<<"$rollup"
-    if [ $(( queue_green + queue_yellow + queue_red + queue_white + queue_error + queue_gated + queue_claimed + queue_blocked )) -gt 0 ]; then
-      queue_segment="🟢 $queue_green  🟡 $queue_yellow  🔴 $queue_red  ⚪ $queue_white"
-      [ "$queue_error" -gt 0 ] && queue_segment="$queue_segment  🟠 $queue_error"
-      [ "$queue_gated" -gt 0 ] && queue_segment="$queue_segment  ⚠️ $queue_gated"
-      [ "$queue_claimed" -gt 0 ] && queue_segment="$queue_segment  🔒 $queue_claimed"
-      [ "$queue_blocked" -gt 0 ] && queue_segment="$queue_segment  🚫 $queue_blocked"
-      parts+=("$queue_segment")
+      phase_review phase_repair phase_gate phase_human phase_merge \
+      claimable_review claimable_repair phase_unknown <<<"$phases"
+    queue_segment=""
+    add_count() { # label, count
+      [ "$2" -gt 0 ] || return 0
+      queue_segment="${queue_segment:+$queue_segment  }$1 $2"
+    }
+    add_count "⚪ review" "$phase_review"
+    add_count "🟡 repair" "$phase_repair"
+    add_count "🟢 gate" "$phase_gate"
+    add_count "🔴 human" "$phase_human"
+    add_count "🟣 merge" "$phase_merge"
+    add_count "claimable" $(( claimable_review + claimable_repair ))
+    add_count "unknown" "$phase_unknown"
+    [ -n "$queue_segment" ] && parts+=("$queue_segment")
+  else
+    summary=$(prrq summary --json 2>/dev/null) || summary=""
+    rollup=""
+    if [ -n "$summary" ]; then
+      rollup=$(printf '%s' "$summary" | jq -er '
+        select(.schema_version == 1)
+        | [ .counts.approved, .counts.changed, .counts.changes_requested,
+            .counts.needs_review, .counts.error, .counts.gated,
+            .counts.claimed, .counts.blocked ]
+        | select(all(.[]; type == "number" and . >= 0 and floor == .))
+        | @tsv' 2>/dev/null) || rollup=""
+    fi
+    if [ -n "$rollup" ]; then
+      IFS=$'\t' read -r \
+        queue_green queue_yellow queue_red queue_white queue_error queue_gated \
+        queue_claimed queue_blocked <<<"$rollup"
+      if [ $(( queue_green + queue_yellow + queue_red + queue_white + queue_error + queue_gated + queue_claimed + queue_blocked )) -gt 0 ]; then
+        queue_segment="🟢 $queue_green  🟡 $queue_yellow  🔴 $queue_red  ⚪ $queue_white"
+        [ "$queue_error" -gt 0 ] && queue_segment="$queue_segment  🟠 $queue_error"
+        [ "$queue_gated" -gt 0 ] && queue_segment="$queue_segment  ⚠️ $queue_gated"
+        [ "$queue_claimed" -gt 0 ] && queue_segment="$queue_segment  🔒 $queue_claimed"
+        [ "$queue_blocked" -gt 0 ] && queue_segment="$queue_segment  🚫 $queue_blocked"
+        parts+=("$queue_segment")
+      fi
     fi
   fi
 fi
