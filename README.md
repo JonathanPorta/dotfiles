@@ -337,10 +337,14 @@ dotfiles/agent-config.d/
   primary profile; the other profiles keep their own settings. The existing
   voice and status-line fragments retain the corresponding exported settings.
   The renderer is symlinked to
-  `~/.claude/statusline-command.sh`. Its queue rollup depends on
-  [`prrq#45`](https://github.com/JonathanPorta/prrq/pull/45) and consumes
-  `prrq summary --json`; when `prrq` is missing or predates that command, the
-  optional queue segment is omitted without affecting the rest of the line.
+  `~/.claude/statusline-command.sh`. Its queue segment asks
+  `prrq summary --json --contract 2` and names each phase that has pull requests
+  (`⚪ review`, `🟡 repair`, `🟢 gate`, `🔴 human`, `🟣 merge`), then `claimable`
+  and `unknown` counts. A `prrq` without contract 2 gets the earlier rollup from
+  `prrq summary --json`
+  ([`prrq#45`](https://github.com/JonathanPorta/prrq/pull/45)); when `prrq` is
+  missing or has neither, the optional queue segment is omitted without affecting
+  the rest of the line.
   Context-pressure breadcrumbs use the stable
   `~/.local/state/claude-statusline/claude-ctx-<project-hash>.breadcrumb` reader
   contract inside a mode-`0700` directory; each breadcrumb is mode `0600`.

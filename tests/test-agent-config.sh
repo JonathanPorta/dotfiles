@@ -339,14 +339,19 @@ grep -F 'different-existing-backup' \
   fail "renderer conflict created a Codex backup before failing"
 
 # Render a representative Claude payload. The prrq fixture implements the
-# public summary contract from prrq#45; a poison queue file proves
+# public summary contracts (schema 1 from prrq#45, and contract 2 when
+# PRRQ_PHASES_FIXTURE is set); a poison queue file proves
 # the renderer never reaches into prrq's storage directly.
 mkdir -p "$test_root/prrq" "$test_root/status-bin" "$test_root/base-bin"
 ln -s "$(command -v jq)" "$test_root/status-bin/jq"
 ln -s "$(command -v jq)" "$test_root/base-bin/jq"
 cat >"$test_root/status-bin/prrq" <<'SH'
 #!/usr/bin/env bash
-printf '%s\n' "$*" >"${PRRQ_CALL_LOG:?}"
+printf '%s\n' "$*" >>"${PRRQ_CALL_LOG:?}"
+if [ "$*" = "summary --json --contract 2" ] && [ -n "${PRRQ_PHASES_FIXTURE:-}" ]; then
+  cat "$PRRQ_PHASES_FIXTURE"
+  exit 0
+fi
 [ "$#" -eq 2 ] && [ "$1" = summary ] && [ "$2" = --json ] || exit 64
 [ -z "${PRRQ_SUMMARY_FAIL:-}" ] || exit 2
 cat "${PRRQ_SUMMARY_FIXTURE:?}"
@@ -402,6 +407,7 @@ printf '%s\n' 'must-not-be-overwritten' >"$breadcrumb_victim"
 cp "$breadcrumb_victim" "$test_root/breadcrumb-victim.before"
 ln -s "$breadcrumb_victim" "$breadcrumb"
 
+rm -f "$test_root/prrq-call.log"
 rendered=$(HOME="$status_home" \
   PATH="$test_root/status-bin:/usr/bin:/bin:/usr/sbin:/sbin" \
   PRRQ_HOME="$test_root/prrq" \
@@ -412,8 +418,9 @@ rendered=$(HOME="$status_home" \
 expected="$status_base | 🟢 1  🟡 1  🔴 1  ⚪ 1  🟠 1  ⚠️ 1  🔒 1  🚫 1"
 [ "$rendered" = "$expected" ] || \
   fail "unexpected Claude status line: $rendered"
-[ "$(cat "$test_root/prrq-call.log")" = "summary --json" ] || \
-  fail "renderer invoked the wrong prrq command"
+[ "$(cat "$test_root/prrq-call.log")" = \
+  $'summary --json --contract 2\nsummary --json' ] || \
+  fail "renderer invoked the wrong prrq commands against an older prrq"
 cmp -s "$test_root/breadcrumb-victim.before" "$breadcrumb_victim" || \
   fail "breadcrumb write followed a planted symlink"
 [ -f "$breadcrumb" ] && [ ! -L "$breadcrumb" ] || \
@@ -461,6 +468,55 @@ invalid_prrq=$(HOME="$status_home" \
 [ "$invalid_prrq" = "$status_base" ] || \
   fail "invalid prrq JSON changed the Claude status line"
 
+legacy_suffix="🟢 1  🟡 1  🔴 1  ⚪ 1  🟠 1  ⚠️ 1  🔒 1  🚫 1"
+
+# A prrq with contract 2 supplies the phase counts in one call. Anything that
+# is not a well-formed contract 2 answer falls back to the schema 1 rollup.
+render_phases() {
+  rm -f "$test_root/prrq-call.log"
+  HOME="$status_home" PATH="$test_root/status-bin:/usr/bin:/bin:/usr/sbin:/sbin" \
+    PRRQ_CALL_LOG="$test_root/prrq-call.log" \
+    PRRQ_SUMMARY_FIXTURE="$test_root/prrq-summary.json" \
+    PRRQ_PHASES_FIXTURE="$test_root/prrq-phases-case.json" \
+    "$repo_root/dotfiles/agent-config.d/claude/statusline-command.sh" \
+    <"$test_root/claude-status-payload.json"
+}
+jq -n '{contract: 2, open: 21,
+  phases: {review: 1, repair: 2, merge_gate: 3, needs_human: 4,
+           human_merge: 5, unknown: 6},
+  categories: {claimable_review: 1, claimable_repair: 2}}' \
+  >"$test_root/prrq-phases.json"
+phases_case() { # jq filter applied to the mixed fixture
+  jq "$1" "$test_root/prrq-phases.json" >"$test_root/prrq-phases-case.json"
+}
+expect_phases() { # expected segment (empty for none), description
+  local got
+  got=$(render_phases)
+  [ "$got" = "$status_base${1:+ | $1}" ] || fail "$2: $got"
+  [ "$(cat "$test_root/prrq-call.log")" = "summary --json --contract 2" ] || \
+    fail "$2: contract 2 answer cost more than one prrq call"
+}
+
+phases_case .
+expect_phases "⚪ review 1  🟡 repair 2  🟢 gate 3  🔴 human 4  🟣 merge 5  claimable 3  unknown 6" \
+  "mixed phase counts"
+phases_case '.phases |= map_values(0) | .phases.human_merge = 2
+  | .categories |= map_values(0)'
+expect_phases "🟣 merge 2" "zero phases were not omitted"
+phases_case '.phases |= map_values(0) | .categories |= map_values(0)'
+expect_phases "" "all-zero phases still rendered a segment"
+
+for filter in '.contract = 1' '.contract = "2"' 'del(.phases.repair)' \
+  '.phases.review = -1' '.phases.unknown = "3"' \
+  '.categories.claimable_repair = 1.5' 'del(.categories)'; do
+  phases_case "$filter"
+  [ "$(render_phases)" = "$status_base | $legacy_suffix" ] || \
+    fail "bad contract 2 answer did not fall back: $filter"
+done
+printf '%s\n' '{"contract":2,' >"$test_root/prrq-phases-case.json"
+[ "$(render_phases)" = "$status_base | $legacy_suffix" ] || \
+  fail "truncated contract 2 answer did not fall back"
+
 # The signed-in account email sits immediately before the prrq rollup, comes
 # from CLAUDE_CONFIG_DIR when set, and is omitted when the file or field is
 # missing.
@@ -478,7 +534,7 @@ render_account() {
     "$repo_root/dotfiles/agent-config.d/claude/statusline-command.sh" \
     <"$test_root/claude-status-payload.json"
 }
-queue_suffix="🟢 1  🟡 1  🔴 1  ⚪ 1  🟠 1  ⚠️ 1  🔒 1  🚫 1"
+queue_suffix=$legacy_suffix
 [ "$(render_account HOME="$account_home")" = \
   "$status_base | someone@example.com | $queue_suffix" ] || \
   fail "account email missing or not before the prrq rollup"
