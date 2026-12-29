@@ -60,10 +60,12 @@ skill (`~/.claude/skills/ai-scratch/SKILL.md`) and `~/devel/worktrees/README.md`
   approved tools. Stop on broader effects or exposure. Verify without values.
 - **Use PRRQ (the PR review queue) whenever it is available** (`prrq` on `PATH`, else
   `~/.local/bin/prrq`): every pull request you open or update is queued for review with
-  `prrq add <pr-url>`, and merge readiness is read from the queue (`prrq status`, `prrq check`,
-  or the `/prrq` skill), never improvised from your own judgement of the diff. `prrq where` prints
-  the queue location from `~/.config/prrq/config` (environment variables override it). PRRQ's own
-  review worktrees live inside the repository's `.git/prrq-worktrees/`.
+  `prrq add <pr-url>`, and merge readiness is read from the queue (`prrq check <pr-url>`, then
+  `prrq ready --json <pr-url>`, or the `/prrq` skill), never improvised from your own judgement
+  of the diff. `prrq where` prints the queue location from `~/.config/prrq/config` (environment
+  variables override it). The detached worktrees PRRQ's runner and worker create themselves live
+  inside the repository's `.git/prrq-worktrees/`; a session's own repair worktree comes from
+  `wt.sh`.
 - **Finish through the lifecycle, delete nothing by hand:**
   `wt.sh finish <repo> <task> --pr <url> --release`, then `wt.sh check <repo> <task> --for-removal`.
   Removal is only the non-forced `git worktree remove` that a passing check prints. Preservation
