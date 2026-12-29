@@ -10,7 +10,9 @@ permission rules in `dotfiles/agent-config.d/claude-profiles/45-publication.json
   you are working on; never push to `main`, `master` or whatever the primary remote branch
   is, never force-push (`--force`, `-f`, `--force-with-lease`), never delete a remote
   branch that is not your own merged PR branch, and never rewrite history anyone else
-  may have fetched.
+  may have fetched. Once PRRQ reports a repair due on a pull request, edit it only under
+  a `prrq fix claim` and publish only with `prrq fix publish`; if the claim is refused or
+  the CLI cannot claim, do not edit or push the branch, and report it.
 - **Open PRs ready for review:** a change worth writing deserves a PR. Publish and queue each
   smallest coherent, testable change promptly; never wait for the whole project, leave
   finished work in a checkout, or open a placeholder. Use a draft only when Jonathan
