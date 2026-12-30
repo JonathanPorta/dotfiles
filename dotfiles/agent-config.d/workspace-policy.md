@@ -59,8 +59,8 @@ skill (`~/.claude/skills/ai-scratch/SKILL.md`) and `~/devel/worktrees/README.md`
   can delegate that operation for the named target and environment. Use only
   approved tools. Stop on broader effects or exposure. Verify without values.
 - **Use PRRQ (the PR review queue) whenever it is available** (`prrq` on `PATH`, else
-  `~/.local/bin/prrq`): every pull request you open or update is queued for review with
-  `prrq add <pr-url>`, and merge readiness is read from the queue (`prrq check <pr-url>`, then
+  `~/.local/bin/prrq`): every pull request you open or update is queued for review
+  (`prrq add`; the ownership flags are under Publication Authority), and merge readiness is read from the queue (`prrq check <pr-url>`, then
   `prrq ready --json <pr-url>`, or the `/prrq` skill), never improvised from your own judgement
   of the diff. `prrq where` prints the queue location from `~/.config/prrq/config` (environment
   variables override it). The detached worktrees PRRQ's runner and worker create themselves live

@@ -77,7 +77,9 @@ class PersonalInstructionsTests(unittest.TestCase):
                 self.assertIn("wt.sh start", block)
                 self.assertIn("scratch-setup.sh", block)
                 self.assertIn("prrq where", block)
-                self.assertIn("prrq add <pr-url>", block)
+                self.assertIn("prrq add <pr-url> --by <stable-project-session>", block)
+                self.assertIn("prrq fix claim <pr-url> --by <session>", block)
+                self.assertIn("prrq fix publish", block)
                 self.assertIn("Use PRRQ", block)
                 self.assertEqual(block.count(
                     "Humans approve policy, automation enforces policy, "

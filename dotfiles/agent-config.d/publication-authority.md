@@ -6,13 +6,20 @@ permission to publish its own work. It is rendered from one source,
 permission rules in `dotfiles/agent-config.d/claude-profiles/45-publication.json`.
 
 - **Push and open PRs without asking:** push the task's own feature branch and open or
-  update its pull request, then queue it with `prrq add <pr-url>`. Push only the branch
+  update its pull request, then queue it with PRRQ (see the next item). Push only the branch
   you are working on; never push to `main`, `master` or whatever the primary remote branch
   is, never force-push (`--force`, `-f`, `--force-with-lease`), never delete a remote
   branch that is not your own merged PR branch, and never rewrite history anyone else
-  may have fetched. Once PRRQ reports a repair due on a pull request, edit it only under
-  a `prrq fix claim` and publish only with `prrq fix publish`; if the claim is refused or
-  the CLI cannot claim, do not edit or push the branch, and report it.
+  may have fetched.
+- **A PR you open is yours until it merges:** register it with
+  `prrq add <pr-url> --by <stable-project-session>` and keep following it through `/prrq`;
+  review, repair, re-review and merge are one job. Once PRRQ reports a repair due, claim it
+  promptly, before editing, with `prrq fix claim <pr-url> --by <session>` (the project has
+  first call for ten minutes from when the repair becomes due), or hand it off explicitly.
+  If the claim is refused or the CLI cannot claim, do not edit or push the branch, and
+  report it. Publish a repair only with `prrq fix publish` under a current claim. A
+  temporary repairer does not register itself as the project owner when requeueing (no
+  `--by` on that `prrq add`). Only sessions authorized for the project use `--project`.
 - **Open PRs ready for review:** a change worth writing deserves a PR. Publish and queue each
   smallest coherent, testable change promptly; never wait for the whole project, leave
   finished work in a checkout, or open a placeholder. Use a draft only when Jonathan
