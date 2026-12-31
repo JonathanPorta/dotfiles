@@ -89,6 +89,9 @@ class PersonalInstructionsTests(unittest.TestCase):
                     "Agents prepare. Humans run setup. Blessed tools provision secrets."
                 ), 1)
                 self.assertIn("Only an explicit owner request to rotate or revoke", block)
+                for rule in ("There is one way to set up secrets", "make bws-bootstrap-domain DOMAIN=<purpose>",
+                             "can it be clawed back?", "laptop is plugged in"):
+                    self.assertIn(rule, block)
                 self.assertIn("Use the `ai-scratch` skill", block)
                 # the personal preference still comes first
                 self.assertLess(block.index("Supreme Commander"), block.index("Workspace Layout"))
