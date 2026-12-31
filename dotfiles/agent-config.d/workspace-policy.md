@@ -48,16 +48,25 @@ skill (`~/.claude/skills/ai-scratch/SKILL.md`) and `~/devel/worktrees/README.md`
   is added, widened or extended, or someone requests an override. Respect explicit
   holds, required reviews, publication boundaries and deployment controls.
 - **Agents prepare. Humans run setup. Blessed tools provision secrets.**
-  A human runs live credential administration by default. Initial setup and
-  retries are always human-run. Before planning, coding or delegating a
-  secret operation, inspect the component Makefile and
-  pinned Blessed BWS/RUAM instructions. Give the human the directory and
-  exact setup target. Use fixtures or offline previews. Never handle values,
-  hand-provision secrets or write custom provisioning scripts. Fix gaps in
-  the shared tooling or its integration. Pass this rule to subagents.
-  Only an explicit owner request to rotate or revoke an existing credential
-  can delegate that operation for the named target and environment. Use only
-  approved tools. Stop on broader effects or exposure. Verify without values.
+  There is one way to set up secrets, for every project and every kind of secret, Apple's included. Jonathan designed it,
+  responds to incidents from it and gives it **zero leeway**: no exceptions, pilots or temporary routes.
+  - **Agents** declare secret names, never values, in the app's own repository and do all other preparation there.
+  - **Jonathan** gets one `cd` into that app's ready checkout, then only the plain commands that apply:
+    `make ruam-new` (AWS), `make cfat-new` (Cloudflare), `make bws-bootstrap` (ordinary secrets) and
+    `make bws-bootstrap-domain DOMAIN=<purpose>` (each release project). No options, exports, edits, scripts, commits,
+    website copying or preflight advice. He runs every setup and retry, and types values only at the tool's hidden prompts.
+  - **Layout: can it be clawed back?** A service or website that can be rolled back uses one Bitwarden project. A project
+    that ships an artifact (app, binary, package) splits its release keys into their own projects. Not every older project
+    has moved yet; do not copy or migrate those unasked.
+  - **If the plain command cannot do it, fix the shared Blessed tool** and give Jonathan nothing to run until it can.
+    Never write a separate command, script, checklist or runbook.
+  - Copy the matching example from `docs/secret-handoffs.md` in `blessed-cicd`; the method is in its
+    `CENTRALIZED-SECRETS.md`. An older note or memory that says otherwise is wrong.
+  - If the first step of any instructions for Jonathan is to check that the laptop is plugged in, everything after it is
+    void: delete all of it.
+  - Never handle values. Only an explicit owner request to rotate or revoke an existing credential can delegate that
+    operation, for the named target and environment. Use only approved tools. Stop on broader effects or exposure. Verify
+    without values. Pass all of this to subagents.
 - **Use PRRQ (the PR review queue) whenever it is available** (`prrq` on `PATH`, else
   `~/.local/bin/prrq`): every pull request you open or update is queued for review
   (`prrq add`; the ownership flags are under Publication Authority), and merge readiness is read from the queue (`prrq check <pr-url>`, then
