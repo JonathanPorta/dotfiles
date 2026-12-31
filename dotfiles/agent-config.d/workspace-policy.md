@@ -58,6 +58,7 @@ skill (`~/.claude/skills/ai-scratch/SKILL.md`) and `~/devel/worktrees/README.md`
   - **Layout: can it be clawed back?** A service or website that can be rolled back uses one Bitwarden project. A project
     that ships an artifact (app, binary, package) splits its release keys into their own projects. Not every older project
     has moved yet; do not copy or migrate those unasked.
+    Runtime keys that `blessed.yml` keeps away from CI (`github_scope: none`) always stay in their own project.
   - **If the plain command cannot do it, fix the shared Blessed tool** and give Jonathan nothing to run until it can.
     Never write a separate command, script, checklist or runbook.
   - Copy the matching example from `docs/secret-handoffs.md` in `blessed-cicd`; the method is in its
